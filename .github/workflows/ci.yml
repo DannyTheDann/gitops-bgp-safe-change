@@ -1,0 +1,125 @@
+---
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install static linters and daemon validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bird2 \
+            jq \
+            nftables \
+            python3 \
+            shellcheck \
+            shfmt \
+            yamllint
+
+      - name: Verify Unix LF line endings
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          exts = (
+              ".sh", ".conf", ".service", ".yml",
+              ".yaml", ".json", ".nft", ".tmpl",
+          )
+          bad = []
+          for root, _, files in os.walk("."):
+              if ".git" in root.split(os.sep):
+                  continue
+              for name in files:
+                  if name == "Makefile" or name.endswith(exts):
+                      path = os.path.join(root, name)
+                      with open(path, "rb") as fh:
+                          if b"\r\n" in fh.read():
+                              bad.append(path)
+          if bad:
+              print("CRLF detected:", bad, file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Run shellcheck and shfmt
+        run: |
+          find baseline scripts drills -type f -name '*.sh' -print0 |
+            xargs -0 shellcheck -S warning
+          find baseline scripts drills -type f -name '*.sh' -print0 |
+            xargs -0 shfmt -d -i 2
+
+      - name: Run yamllint and JSON validation
+        run: |
+          find topology baseline .github -type f \
+            \( -name '*.yml' -o -name '*.yaml' \) -print0 |
+            xargs -0 yamllint -d relaxed
+          jq empty configs/routinator/slurm.json
+          python3 -c '
+          import json
+          d = json.load(open("configs/routinator/slurm.json"))
+          assert d["slurmVersion"] == 1
+          '
+
+      - name: Validate BIRD and nftables configs
+        run: |
+          sudo install -d -o bird -g bird -m 0750 /var/log/bird
+          sudo install -o bird -g bird -m 0640 /dev/null /var/log/bird/bird.log
+          for cfg in configs/bird/*.conf; do
+            sudo bird -p -c "$cfg"
+          done
+          for ruleset in configs/nftables/*.nft; do
+            sudo nft -c -f "$ruleset"
+          done
+
+  netns-drills:
+    runs-on: ubuntu-24.04
+    needs: static-checks
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install routing, firewall, and Routinator packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bird2 \
+            ca-certificates \
+            curl \
+            gnupg \
+            iproute2 \
+            jq \
+            nftables \
+            wireguard-tools
+          sudo install -d -m 0755 /etc/apt/keyrings
+          curl -fsSL https://packages.nlnetlabs.nl/aptkey.asc |
+            sudo gpg --dearmor --yes \
+              -o /etc/apt/keyrings/nlnetlabs-archive-keyring.gpg
+          KEY=/etc/apt/keyrings/nlnetlabs-archive-keyring.gpg
+          REPO=https://packages.nlnetlabs.nl/linux/ubuntu
+          echo "deb [arch=amd64 signed-by=${KEY}] ${REPO} noble main" |
+            sudo tee /etc/apt/sources.list.d/nlnetlabs.list >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y routinator
+
+      - name: Probe required kernel modules
+        run: |
+          for mod in wireguard nf_tables; do
+            if ! sudo modprobe "$mod" 2>/dev/null; then
+              sudo apt-get update
+              sudo apt-get install -y "linux-modules-extra-$(uname -r)" || true
+              if ! sudo modprobe "$mod" 2>/dev/null; then
+                echo "::notice::Module ${mod} unavailable on runner"
+              fi
+            fi
+          done
+
+      - name: Run isolated ip netns fault drills
+        run: sudo make drill
