@@ -1,0 +1,20 @@
+[Interface]
+Address = 10.200.0.1/24
+ListenPort = 51819
+Table = off
+MTU = 1420
+PostUp = wg set %i private-key /etc/wireguard/%i.key
+
+[Peer]
+# vps2-edge-a
+PublicKey = @VPS2_WG_MGMT_PUBKEY@
+AllowedIPs = 10.200.0.2/32
+Endpoint = @VPS2_PUBLIC_IP@:51819
+PersistentKeepalive = 25
+
+[Peer]
+# vps3-edge-b
+PublicKey = @VPS3_WG_MGMT_PUBKEY@
+AllowedIPs = 10.200.0.3/32
+Endpoint = @VPS3_PUBLIC_IP@:51819
+PersistentKeepalive = 25

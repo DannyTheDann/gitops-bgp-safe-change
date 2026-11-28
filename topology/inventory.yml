@@ -1,0 +1,67 @@
+---
+lab:
+  os: Ubuntu 24.04 LTS
+  ram_mib: 1024
+  rss_ceiling_mib: 460
+  underlay_cidr: 10.200.0.0/16
+
+nodes:
+  vps1-hub:
+    asn: 65101
+    router_id: 10.200.0.1
+    announced_prefixes:
+      - 203.0.113.0/24
+    wg_mgmt_ip: 10.200.0.1/24
+    roles:
+      - victoriametrics
+      - node_exporter
+      - routinator
+      - bird
+    links:
+      wg-edge-a: 10.200.1.1/30
+      wg-edge-b: 10.200.1.5/30
+
+  vps2-edge-a:
+    asn: 65102
+    router_id: 10.200.0.2
+    announced_prefixes:
+      - 198.51.100.0/24
+    wg_mgmt_ip: 10.200.0.2/24
+    roles:
+      - vmagent
+      - node_exporter
+      - bird
+    links:
+      wg-edge-a: 10.200.1.2/30
+      wg-a-b: 10.200.1.9/30
+
+  vps3-edge-b:
+    asn: 65103
+    router_id: 10.200.0.3
+    announced_prefixes: []
+    wg_mgmt_ip: 10.200.0.3/24
+    roles:
+      - vmagent
+      - node_exporter
+      - bird
+    links:
+      wg-edge-b: 10.200.1.6/30
+      wg-a-b: 10.200.1.10/30
+
+tunnels:
+  wg-mgmt:
+    udp_port: 51819
+    table: off
+    mtu: 1420
+  wg-edge-a:
+    udp_port: 51820
+    table: off
+    mtu: 1420
+  wg-edge-b:
+    udp_port: 51821
+    table: off
+    mtu: 1420
+  wg-a-b:
+    udp_port: 51822
+    table: off
+    mtu: 1420

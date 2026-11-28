@@ -1,0 +1,14 @@
+[Interface]
+Address = 10.200.1.1/30
+ListenPort = 51820
+Table = off
+MTU = 1420
+PostUp = wg set %i private-key /etc/wireguard/%i.key
+
+# Table = off stops wg-quick from inserting kernel routes while 0.0.0.0/0 lets BGP traffic pass.
+[Peer]
+# vps2-edge-a
+PublicKey = @VPS2_WG_EDGE_A_PUBKEY@
+AllowedIPs = 0.0.0.0/0
+Endpoint = @VPS2_PUBLIC_IP@:51820
+PersistentKeepalive = 25

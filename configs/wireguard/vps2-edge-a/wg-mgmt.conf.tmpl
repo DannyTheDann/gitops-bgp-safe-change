@@ -1,0 +1,13 @@
+[Interface]
+Address = 10.200.0.2/24
+ListenPort = 51819
+Table = off
+MTU = 1420
+PostUp = wg set %i private-key /etc/wireguard/%i.key
+
+[Peer]
+# vps1-hub
+PublicKey = @VPS1_WG_MGMT_PUBKEY@
+AllowedIPs = 10.200.0.0/24
+Endpoint = @VPS1_PUBLIC_IP@:51819
+PersistentKeepalive = 25
