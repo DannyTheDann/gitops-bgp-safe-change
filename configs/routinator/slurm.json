@@ -1,0 +1,24 @@
+{
+  "slurmVersion": 1,
+  "validationOutputFilters": {
+    "prefixFilters": [],
+    "bgpsecFilters": []
+  },
+  "locallyAddedAssertions": {
+    "prefixAssertions": [
+      {
+        "asn": 65101,
+        "prefix": "203.0.113.0/24",
+        "maxPrefixLength": 24,
+        "comment": "vps1-hub lab prefix"
+      },
+      {
+        "asn": 65102,
+        "prefix": "198.51.100.0/24",
+        "maxPrefixLength": 24,
+        "comment": "vps2-edge-a lab prefix"
+      }
+    ],
+    "bgpsecAssertions": []
+  }
+}
