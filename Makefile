@@ -13,9 +13,9 @@ check:
 	user_path=''; \
 	exec('try:\n import winreg\n with winreg.OpenKey(winreg.HKEY_CURRENT_USER, \"Environment\") as k:\n  user_path=winreg.QueryValueEx(k, \"Path\")[0]\nexcept Exception:\n pass'); \
 	os.environ['PATH']=(user_path+os.pathsep if user_path else '')+os.environ.get('PATH',''); \
-	sh_files=sorted(glob.glob('baseline/*.sh')+glob.glob('scripts/*.sh')+glob.glob('drills/*.sh')); \
-	yml_files=sorted(glob.glob('topology/*.yml')+glob.glob('baseline/prometheus/*.yml')+glob.glob('.github/workflows/*.yml')); \
-	lf_exts=('.sh','.conf','.service','.yml','.json','.nft','.tmpl'); \
+	sh_files=sorted([os.path.join(r,f) for r,_,fs in os.walk('.') if '.git' not in r.split(os.sep) for f in fs if f.endswith('.sh')]); \
+	yml_files=sorted([os.path.join(r,f) for r,_,fs in os.walk('.') if '.git' not in r.split(os.sep) for f in fs if f.endswith(('.yml','.yaml'))]); \
+	lf_exts=('.sh','.conf','.service','.yml','.yaml','.json','.nft','.tmpl'); \
 	lf_targets=[p for r,_,fs in os.walk('.') if '.git' not in r.split(os.sep) for f in fs for p in [os.path.join(r,f)] if f=='Makefile' or f.endswith(lf_exts)]; \
 	lf_targets.append(os.path.join('.git','hooks','commit-msg')); \
 	crlf=[p for p in lf_targets if os.path.isfile(p) and b'\r\n' in open(p,'rb').read()]; \
@@ -29,7 +29,7 @@ check:
 	subprocess.run([yl,'-d','relaxed',*yml_files],check=True); \
 	d=json.load(open('configs/routinator/slurm.json',encoding='utf-8')); \
 	assert d.get('slurmVersion')==1 and len(d.get('locallyAddedAssertions',{}).get('prefixAssertions',[]))==2; \
-	print('Static linters and slurm.json check passed')"
+	print(f'Static linters ({len(sh_files)} .sh, {len(yml_files)} .yml) and slurm.json check passed')"
 ifeq ($(OS),Windows_NT)
 	@$(PYTHON) -c "print('Note: bird -p, nft -c -f, and ip netns drills are pending Ubuntu 24.04 execution')"
 else
