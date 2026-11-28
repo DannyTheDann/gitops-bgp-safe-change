@@ -1,0 +1,28 @@
+[Unit]
+Description=Routinator RPKI Validator (SLURM exceptions profile)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=routinator
+Group=routinator
+ExecStart=/usr/bin/routinator --base-dir /var/lib/routinator --no-rir-tals server --exceptions=/etc/routinator/slurm.json --rtr 127.0.0.1:3323 --http 127.0.0.1:8323
+Restart=on-failure
+RestartSec=5s
+ProtectSystem=strict
+StateDirectory=routinator
+RuntimeDirectory=routinator
+ConfigurationDirectory=routinator
+ReadWritePaths=/var/lib/routinator
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+MemoryHigh=64M
+MemoryMax=96M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+[Unit]
+Description=Prometheus Node Exporter
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=node_exporter
+Group=node_exporter
+ExecStart=/usr/local/bin/node_exporter \
+  --web.listen-address=127.0.0.1:9100
+Restart=on-failure
+RestartSec=5s
+ProtectSystem=strict
+StateDirectory=node_exporter
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+MemoryHigh=24M
+MemoryMax=32M
+
+[Install]
+WantedBy=multi-user.target

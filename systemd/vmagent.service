@@ -1,0 +1,35 @@
+[Unit]
+Description=VictoriaMetrics vmagent Telemetry Collector
+After=network-online.target wg-quick@wg-mgmt.service
+Wants=network-online.target wg-quick@wg-mgmt.service
+
+[Service]
+Type=simple
+User=vmagent
+Group=vmagent
+Environment=GOGC=100
+Environment=GOMAXPROCS=1
+ExecStart=/usr/local/bin/vmagent-prod \
+  -promscrape.config=/etc/vmagent/scrape.yml \
+  -remoteWrite.url=http://10.200.0.1:8428/api/v1/write \
+  -remoteWrite.tmpDataPath=/var/lib/vmagent/tmp \
+  -memory.allowedBytes=32MiB \
+  -httpListenAddr=127.0.0.1:8429
+Restart=on-failure
+RestartSec=5s
+ProtectSystem=strict
+StateDirectory=vmagent
+RuntimeDirectory=vmagent
+ConfigurationDirectory=vmagent
+ReadWritePaths=/var/lib/vmagent
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+MemoryHigh=48M
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,33 @@
+[Unit]
+Description=VictoriaMetrics Time-Series Database
+After=network-online.target wg-quick@wg-mgmt.service
+Wants=network-online.target wg-quick@wg-mgmt.service
+
+[Service]
+Type=simple
+User=victoria-metrics
+Group=victoria-metrics
+ExecStart=/usr/local/bin/victoria-metrics-prod \
+  -httpListenAddr=10.200.0.1:8428 \
+  -promscrape.config=/etc/victoria-metrics/scrape.yml \
+  -storageDataPath=/var/lib/victoria-metrics \
+  -retentionPeriod=7d \
+  -memory.allowedBytes=96MiB
+Restart=on-failure
+RestartSec=5s
+ProtectSystem=strict
+StateDirectory=victoria-metrics
+RuntimeDirectory=victoria-metrics
+ConfigurationDirectory=victoria-metrics
+ReadWritePaths=/var/lib/victoria-metrics
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+MemoryHigh=144M
+MemoryMax=192M
+
+[Install]
+WantedBy=multi-user.target
