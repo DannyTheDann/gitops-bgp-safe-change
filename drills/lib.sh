@@ -163,7 +163,7 @@ print_diagnostic_views() {
 
   echo "--- [View 1: Control Plane ($ns)] ---"
   ip netns exec "$ns" birdc -s "$ctl" show protocols all || true
-  ip netns exec "$ns" birdc -s "$ctl" show route all || true
+  ip netns exec "$ns" birdc -s "$ctl" show route table master4 all || true
 
   echo "--- [View 2: Kernel / Firewall ($ns)] ---"
   ip netns exec "$ns" ip route show || true

@@ -100,7 +100,7 @@ wait_bgp_established "$NS2" "$CTL2" "edge_b"
 
 sleep 1
 
-if ip netns exec "$NS2" birdc -s "$CTL2" show route | grep -qF "203.0.113.0/25"; then
+if ip netns exec "$NS2" birdc -s "$CTL2" show route table master4 | grep -qF "203.0.113.0/25"; then
   echo "FAIL: subprefix 203.0.113.0/25 exceeded maxPrefixLength 24 and was accepted" >&2
   exit 1
 fi
@@ -110,7 +110,7 @@ if ! grep -q "RPKI reject: 203.0.113.0/25 origin 65101" "$LOG2"; then
   exit 1
 fi
 
-if ! ip netns exec "$NS2" birdc -s "$CTL2" show route | grep -qF "203.0.113.0/24"; then
+if ! ip netns exec "$NS2" birdc -s "$CTL2" show route table master4 | grep -qF "203.0.113.0/24"; then
   echo "FAIL: valid ROA route 203.0.113.0/24 origin 65101 was not accepted" >&2
   exit 1
 fi

@@ -97,7 +97,7 @@ wait_bgp_established "$NS1" "$CTL1" "edge_b"
 
 sleep 1
 
-if ip netns exec "$NS1" birdc -s "$CTL1" show route | grep -qF "203.0.113.0/24"; then
+if ip netns exec "$NS1" birdc -s "$CTL1" show route table master4 | grep -qF "203.0.113.0/24"; then
   echo "FAIL: hijacked 203.0.113.0/24 from AS 65103 entered $NS1 route table" >&2
   exit 1
 fi
@@ -107,7 +107,7 @@ if ! grep -q "RPKI reject: 203.0.113.0/24 origin 65103" "$LOG1"; then
   exit 1
 fi
 
-if ! ip netns exec "$NS1" birdc -s "$CTL1" show route | grep -qF "192.0.2.0/24"; then
+if ! ip netns exec "$NS1" birdc -s "$CTL1" show route table master4 | grep -qF "192.0.2.0/24"; then
   echo "FAIL: control prefix 192.0.2.0/24 was not accepted over BGP" >&2
   exit 1
 fi
