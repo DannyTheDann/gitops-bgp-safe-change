@@ -107,11 +107,13 @@ echo "PASS: initial BGP.local_pref is 100"
 
 write_vps2_conf 1
 ip netns exec "$NS2" birdc -s "$CTL2" configure >/dev/null
+ip netns exec "$NS2" birdc -s "$CTL2" reload out hub >/dev/null 2>&1 || true
 
 drained=0
+route_out=""
 for _ in $(seq 1 20); do
-  route_out="$(ip netns exec "$NS1" birdc -s "$CTL1" show route all 198.51.100.0/24)"
-  if grep -q "BGP.local_pref: 0" <<<"$route_out" && grep -q "(65535, 0)" <<<"$route_out"; then
+  route_out="$(ip netns exec "$NS1" birdc -s "$CTL1" show route table master4 all 198.51.100.0/24)"
+  if grep -q "BGP.local_pref: 0" <<<"$route_out" && grep -qE '\(65535, ?0\)' <<<"$route_out"; then
     drained=1
     break
   fi
@@ -120,6 +122,7 @@ done
 
 if [[ $drained -ne 1 ]]; then
   echo "FAIL: RFC 8326 (65535, 0) did not lower bgp_local_pref to 0" >&2
+  printf '%s\n' "$route_out" >&2
   exit 1
 fi
 echo "PASS: RFC 8326 (65535, 0) lowered bgp_local_pref to 0"
