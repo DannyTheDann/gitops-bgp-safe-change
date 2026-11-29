@@ -79,10 +79,10 @@ start_routinator_ns() {
 
   mkdir -p "${base_dir}/repository"
   ip netns exec "$ns" routinator \
-    --base-dir "$base_dir" \
+    --repository-dir "$base_dir" \
     --no-rir-tals \
-    server \
     --exceptions="${REPO_ROOT}/configs/routinator/slurm.json" \
+    server \
     --rtr "127.0.0.1:${rtr_port}" \
     --http "127.0.0.1:${http_port}" >"$log_file" 2>&1 &
   TRACKED_PIDS+=("$!")

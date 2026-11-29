@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=simple
 User=routinator
 Group=routinator
-ExecStart=/usr/bin/routinator --base-dir /var/lib/routinator --no-rir-tals server --exceptions=/etc/routinator/slurm.json --rtr 127.0.0.1:3323 --http 127.0.0.1:8323
+ExecStart=/usr/bin/routinator --repository-dir /var/lib/routinator --no-rir-tals --exceptions=/etc/routinator/slurm.json server --rtr 127.0.0.1:3323 --http 127.0.0.1:8323
 Restart=on-failure
 RestartSec=5s
 ProtectSystem=strict
