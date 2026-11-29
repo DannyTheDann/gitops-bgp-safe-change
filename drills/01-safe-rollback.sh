@@ -114,11 +114,15 @@ EOF
 ip netns exec "$NS1" nft -c -f "$GOOD_NFT"
 ip netns exec "$NS1" nft -f "$GOOD_NFT"
 ip netns exec "$NS2" ping -c 1 -W 1 10.200.1.1 >/dev/null
-ip netns exec "$NS1" nft list ruleset >"$BACKUP_NFT"
+{
+  printf 'flush ruleset\n'
+  ip netns exec "$NS1" nft list ruleset
+} >"$BACKUP_NFT"
 
 # Arm 5s rollback timer inside drill (mirrors 3min production systemd-run timer).
 if [[ -d /run/systemd/system ]] && command -v systemd-run >/dev/null 2>&1; then
   systemd-run --unit="nft-drill-rb-$$" --on-active=5s \
+    --timer-property=AccuracySec=100ms \
     /usr/sbin/ip netns exec "$NS1" /usr/sbin/nft -f "$BACKUP_NFT" >/dev/null
 else
   (
@@ -139,7 +143,7 @@ fi
 echo "PASS: faulty ruleset blocked external probe from $NS2"
 
 recovered=0
-for _ in $(seq 1 12); do
+for _ in $(seq 1 15); do
   if ip netns exec "$NS2" ping -c 1 -W 1 10.200.1.1 >/dev/null 2>&1; then
     recovered=1
     break
