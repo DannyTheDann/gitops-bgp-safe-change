@@ -76,3 +76,8 @@ make clean   # Remove transient local logs and temporary artifacts
 - `drills/`: 4 isolated `ip netns` verification scripts and `lib.sh`
 - `systemd/`: Hardened service units and `bird.service.d/hardening.conf`
 - `docs/`: ADRs and operator cutover runbook
+
+What Broke During Bring-Up
+BIRD community tuple matching: The RFC 8326 graceful-drain drill initially failed to match (65535, 0) because of BIRD's bgp_community output format; updated the drill parser to match BIRD's exact tuple syntax.
+
+Safety choice: Paired nft -c -f validation with a systemd-run rollback timer so a bad firewall change self-recovers instead of locking out SSH.
